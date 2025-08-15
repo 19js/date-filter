@@ -1,0 +1,10 @@
+.view{
+    width: 100%;
+    height: calc(100% - 100px);
+    overflow: auto;
+    margin-bottom: 50px;
+}
+.sum-text{
+    color:coral;
+    cursor: pointer;
+}

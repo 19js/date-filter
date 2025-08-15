@@ -1,0 +1,58 @@
+.data-filter{
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items:flex-start;
+    &-title{
+        font-weight: 300;
+        font-size: 18px;
+    }
+    &-btn{
+        padding: 8px 10px;
+        font-size: 14px;
+        span{
+            color:var(--ccm-chart-B600);
+            cursor: pointer;
+        }
+    }
+    
+    &-item{
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        width: 100%;
+        height: 40px;
+        &-column{
+            width: 180px;
+        }
+        &-operator{
+            width: 100px;
+        }
+        &-value{
+            width: 300px;
+        }
+        &-remove{
+            width: 50px;
+            font-size: 26px;
+            cursor: pointer;
+        }
+    }
+    &-add-condition{
+        display: inline-block;
+        cursor: pointer;
+        line-height: 40px;
+        padding: 10px 0;
+        :hover{
+            color: #1890ff;
+        }
+    }
+}
+.conjunction{
+    width: 100%;
+    height: 50px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+}
