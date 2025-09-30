@@ -35,7 +35,7 @@ async function getTableAllData(table: ITable, temp:IRecord[], dateColumn: string
                     {
                         fieldId: dateColumn,
                         operator: FilterOperator.IsLess,
-                        value: filterDate[1].getTime() + 1,
+                        value: filterDate[1].getTime() + 1000,
                         fieldType: FieldType.DateTime
                     }
                 ],

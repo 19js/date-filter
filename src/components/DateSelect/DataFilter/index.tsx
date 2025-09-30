@@ -163,7 +163,6 @@ export function DataFilter(props: DataFilterProps) {
                                  :<Input value={item.value ? item.value as string|number : ''} onChange={(value) => { handleChange(value, index, 'value')}} />
                                } 
                             </div>
-                            
                             <div className='data-filter-item-remove' onClick={() => removeCondition(index)}>
                                 <IconClose />
                             </div>
