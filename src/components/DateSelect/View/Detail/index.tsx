@@ -83,6 +83,7 @@ export default function DetailShow(props: DetailShowProps) {
                                 width: 100,
                                 columnType: item,
                                 ellipsis: { showTitle: false },
+                                resize: true,
                                 render: (text) => <Typography.Text ellipsis={{ showTooltip: true }}>{renderHandle(text,item)}</Typography.Text>,
                             })
                         })

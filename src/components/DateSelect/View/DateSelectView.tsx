@@ -3,7 +3,7 @@ import { Children, useEffect, useState } from 'react';
 import { DateSelectConfigInfo, checkAllDataAble } from '../Config/config';
 import { Col, Icon, Spin, Table, Modal } from '@douyinfe/semi-ui';
 import { ColumnProps } from '@douyinfe/semi-ui/lib/es/table/interface';
-import { dashboard, DashboardState, base, ISingleSelectFieldMeta, IMultiSelectFieldMeta, IDataCondition, IDataRange, ITable, IRecord, IOpenCellValue, IFormulaFieldProperty, FilterConjunction, FilterOperator, IGetRecordsByPageParams, FieldType, IOpenMultiSelect, IOpenSingleSelect, IFilterInfo, ISelectFieldOption, IFormulaFieldMeta, IFieldProperty, ICommonSelectFieldProperty } from "@lark-base-open/js-sdk";
+import { dashboard, DashboardState, base, ISingleSelectFieldMeta, IMultiSelectFieldMeta, IDataCondition, IDataRange, ITable, IRecord, IOpenCellValue, IFormulaFieldProperty, FilterConjunction, FilterOperator, IGetRecordsByPageParams, FieldType, IOpenMultiSelect, IOpenSingleSelect, IFilterInfo, ISelectFieldOption, IFormulaFieldMeta, IFieldProperty, ICommonSelectFieldProperty, bitable } from "@lark-base-open/js-sdk";
 import DetailView from "./Detail/index";
 export interface DateSelectViewProps {
     filterDate: Date[];
@@ -332,10 +332,8 @@ export default function DateSelectView(props: DateSelectViewProps) {
     useEffect(() => {
         console.log('获取数据开始')
         if (checkAllDataAble(selectInfo)) {
-            console.log('获取数据开始2')
             setLoading(true);
             getList().then( dd => {
-                console.log('获取数据完成1')
                 setTableData(dd);
                 const columns: ColumnProps<ColumnRecord>[][] = [];
                 const fir = selectInfo.dataSource[0];
@@ -371,7 +369,7 @@ export default function DateSelectView(props: DateSelectViewProps) {
                                     sorter: (a, b) => a && b ? a['sum' + sI] as number - b['sum' + sI] as number : 0,
                                     render: (text, record) => {
                                         return (
-                                            text && text > 0 ?
+                                            text && text !== 0 ?
                                             <a className='sum-text' onClick={() => { showDetailHandle(record['sum' + sI + '_data'])}}>{text ? text.toFixed(selectInfo.decimalDigits) : 0}</a>
                                             : 0
                                         )
@@ -385,10 +383,11 @@ export default function DateSelectView(props: DateSelectViewProps) {
                                     width: '120px',
                                     align: 'center',
                                     si: sI,
+                                    resize:  true,
                                     sorter: (a, b) => a && b ? a['sumYoY' + sI] as number - b['sumYoY' + sI] as number : 0,
                                     render: (text, record) => {
                                         return (
-                                            text && text > 0 ?
+                                            text && text !== 0 ?
                                             <a className='sum-text' onClick={() => { showDetailHandle(record['sumYoY' + sI + '_data'])}}>{text ? text.toFixed(selectInfo.decimalDigits) : 0}</a>
                                             : 0
                                         )
@@ -419,7 +418,7 @@ export default function DateSelectView(props: DateSelectViewProps) {
                                 children: child,
                                 render: (text, record) => {
                                     return (
-                                        text && text > 0 ?
+                                        text && text != 0 ?
                                         <a className='sum-text' onClick={() => { showDetailHandle(record['sum' + sI + '_data'])}}>{text ? text.toFixed(selectInfo.decimalDigits) : 0}</a>
                                         : 0
                                     )
@@ -448,7 +447,7 @@ export default function DateSelectView(props: DateSelectViewProps) {
                                                 sorter: (a, b) => a && b ? a['sumCate' + sI + '-' +sCI+'-' + oI] as number - b['sumCate' + sI + '-' +sCI+'-' + oI] as number : 0,
                                                 render: (text, record) => {
                                                     return (
-                                                        text && text > 0 ?
+                                                        text && text !== 0 ?
                                                         <a className='sum-text' onClick={() => { showDetailHandle(record['sumCate'+ sI + '-' +sCI+'-' + oI + '_data'])}}>{text ? text.toFixed(selectInfo.decimalDigits) : 0}</a>
                                                         : 0
                                                     )
@@ -465,7 +464,7 @@ export default function DateSelectView(props: DateSelectViewProps) {
                                                 sorter: (a, b) => a && b ? a['sumCateYoY' + sI + '-' +sCI+'-' + oI] as number - b['sumCateYoY' + sI + '-' +sCI+'-' + oI] as number : 0,
                                                 render: (text, record) => {
                                                     return (
-                                                        text && text > 0 ?
+                                                        text && text !== 0 ?
                                                         <a className='sum-text' onClick={() => { showDetailHandle(record['sumCateYoY' + sI + '-' +sCI+'-' + oI + '_data'])}}>{text ? text.toFixed(selectInfo.decimalDigits) : 0}</a>
                                                         : 0
                                                     )
@@ -496,7 +495,7 @@ export default function DateSelectView(props: DateSelectViewProps) {
                                             children: child,
                                             render: (text, record) => {
                                                 return (
-                                                    text && text > 0 ?
+                                                    text && text !== 0 ?
                                                     <a className='sum-text' onClick={() => { showDetailHandle(record['sumCate' + sI + '-' +sCI+'-' + oI + '_data'])}}>{text ? text.toFixed(selectInfo.decimalDigits) : 0}</a>
                                                     : 0
                                                 )
@@ -519,7 +518,7 @@ export default function DateSelectView(props: DateSelectViewProps) {
                                     sorter: (a, b) => a && b ? a['sum' + sI] as number - b['sum' + sI] as number : 0,
                                     render: (text, record) => {
                                         return (
-                                            text && text > 0 ?
+                                            text && text !== 0 ?
                                             <a className='sum-text' onClick={() => { showDetailHandle(record['sum' + sI + '_data'])}}>{text ? text.toFixed(selectInfo.decimalDigits) : 0}</a>
                                             : 0
                                         )
@@ -535,7 +534,7 @@ export default function DateSelectView(props: DateSelectViewProps) {
                                     sorter: (a, b) => a && b ? a['sumYoY' + sI] as number - b['sumYoY' + sI] as number : 0,
                                     render: (text, record) => {
                                         return (
-                                            text && text > 0 ?
+                                            text && text !== 0 ?
                                             <a className='sum-text' onClick={() => { showDetailHandle(record['sumYoY' + sI + '_data'])}}>{text ? text.toFixed(selectInfo.decimalDigits) : 0}</a>
                                             : 0
                                         )
@@ -566,7 +565,7 @@ export default function DateSelectView(props: DateSelectViewProps) {
                                 children: child,
                                 render: (text, record) => {
                                     return (
-                                        text && text > 0 ?
+                                        text && text !== 0 ?
                                         <a className='sum-text' onClick={() => { showDetailHandle(record['sum' + sI + '_data'])}}>{text ? text.toFixed(selectInfo.decimalDigits) : 0}</a>
                                         : 0
                                     )
