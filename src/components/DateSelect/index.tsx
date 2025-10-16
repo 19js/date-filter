@@ -1,7 +1,7 @@
 import './style.scss';
 import React, { useLayoutEffect, useMemo } from 'react';
 import { dashboard, bitable, DashboardState, IConfig } from "@lark-base-open/js-sdk";
-import { Button, DatePicker, ConfigProvider } from '@douyinfe/semi-ui';
+import { Button, DatePicker, ConfigProvider, Space, Tabs } from '@douyinfe/semi-ui';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useConfig } from '../../hooks';
 import dayjs from 'dayjs';
@@ -17,11 +17,16 @@ interface SelectProps {
   bgColor?: string;
   selectDate: Date[];
 }
+export enum DateSelectType {
+  Table = 'table',
+  Chart = 'chart'
+}
 export default function DateSelect(props: { bgColor?: string }) {
   const isCreate = dashboard.state === DashboardState.Create || true;
   const isView = dashboard.state === DashboardState.View;
   const isConfig = dashboard.state === DashboardState.Config;
   const isFullscreen = dashboard.state === DashboardState.FullScreen;
+  const [selectType, setSelectType] = useState<DateSelectType>(DateSelectType.Table)
   const [filterDate, setFilterDate] = useState<Date[]>([
     dayjs().startOf('month').toDate(),
     dayjs().endOf('month').toDate(),
@@ -50,7 +55,9 @@ export default function DateSelect(props: { bgColor?: string }) {
     <ConfigProvider locale={zh_CN}>
       <main style={{backgroundColor: props.bgColor}} className={classnames({'main-config': isConfig, 'main': true})}>
         <div className="content">
-          <DateSelectView  callback={ dateCallback}/>
+          <Space>
+            <DateSelectView  callback={ dateCallback}/>
+          </Space>
           <DateSelectViewShow filterDate={filterDate} selectInfo={selectInfo} />
         </div>
         {(!isView && !isFullscreen) && <div className='config-setting'>

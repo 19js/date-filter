@@ -14,6 +14,8 @@
   "output": "dist",
   "license": "ISC",
   "dependencies": {
+    "@ant-design/charts": "^2.6.5",
+    "@ant-design/plots": "^2.6.5",
     "@douyinfe/semi-foundation": "^2.86.0",
     "@douyinfe/semi-icons": "^2.86.0",
     "@douyinfe/semi-ui": "^2.86.0",

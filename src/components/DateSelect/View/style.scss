@@ -1,10 +1,21 @@
 .view{
     width: 100%;
-    height: calc(100% - 100px);
-    overflow: auto;
+    height: calc(100vh - 120px);
     margin-bottom: 50px;
+    overflow-y: auto ;
 }
 .sum-text{
     color:coral;
     cursor: pointer;
+}
+.chart-view{
+    display: inline-flex;
+    flex-wrap: wrap;
+    max-width: 100%;
+    &-item{
+        display:inline-flex;
+        border: 1px solid #ccc;
+        padding: 10px; 
+        border-radius: 5px;
+    }
 }

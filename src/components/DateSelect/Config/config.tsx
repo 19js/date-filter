@@ -16,6 +16,7 @@ export interface DateSelectConfigInfo {
     sumCateColumn?:{[sourceId: string]: string[]};
     dataFilter:{[sourceId: string]: IFilterInfo};
     decimalDigits?: number;
+    numberScale?: number;
 }
 export interface DateSelectConfigProps {
     config?: DateSelectConfigInfo;
@@ -68,6 +69,7 @@ export default function DateSelectConfig(props: DateSelectConfigProps){
         isUseSumCate: false,
         dataFilter: {},
         decimalDigits: 2,
+        numberScale: 1,
     };
     const [ form, setForm ] = useState<DateSelectConfigInfo>(initValues)
     useEffect(() => {
@@ -82,7 +84,7 @@ export default function DateSelectConfig(props: DateSelectConfigProps){
                 if (res.customConfig) {
                     const customConfig: DateSelectConfigInfo = JSON.parse(JSON.stringify(res.customConfig));
                     getDateColumns(customConfig).then(() => {
-                        setForm(customConfig);
+                        setForm({...initValues, ...customConfig});
                         setTimeout(() => {
                             setLoading(false);
                         }, 3000)
@@ -252,6 +254,11 @@ export default function DateSelectConfig(props: DateSelectConfigProps){
                     </Form.Section>
                     <Form.Switch label="是否显示同比数据" field="isShowYoY" />
                     <Form.InputNumber label="保留小数位数" field='decimalDigits' />
+                    <Form.Select label="单位" field='numberScale'  optionList={[
+                        { label: '万', value: 10000 },
+                        { label: '千', value: 1000 },
+                        { label: '个', value: 1 },
+                    ]} />
                 </Form>
                 :<Spin spinning={loading} tip="加载中..." style={ {width: '100%', height: '80%' } } />
                 }

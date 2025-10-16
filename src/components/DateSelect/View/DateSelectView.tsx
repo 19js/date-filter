@@ -1,10 +1,11 @@
 import './style.scss';
 import { Children, useEffect, useState } from 'react';
 import { DateSelectConfigInfo, checkAllDataAble } from '../Config/config';
-import { Col, Icon, Spin, Table, Modal } from '@douyinfe/semi-ui';
+import { Spin, Table, Modal, Tabs, TabPane, Space } from '@douyinfe/semi-ui';
 import { ColumnProps } from '@douyinfe/semi-ui/lib/es/table/interface';
 import { dashboard, DashboardState, base, ISingleSelectFieldMeta, IMultiSelectFieldMeta, IDataCondition, IDataRange, ITable, IRecord, IOpenCellValue, IFormulaFieldProperty, FilterConjunction, FilterOperator, IGetRecordsByPageParams, FieldType, IOpenMultiSelect, IOpenSingleSelect, IFilterInfo, ISelectFieldOption, IFormulaFieldMeta, IFieldProperty, ICommonSelectFieldProperty, bitable } from "@lark-base-open/js-sdk";
 import DetailView from "./Detail/index";
+import ChartView, { ValueUnit } from "./ChartVIew";
 export interface DateSelectViewProps {
     filterDate: Date[];
     selectInfo: DateSelectConfigInfo;
@@ -12,7 +13,7 @@ export interface DateSelectViewProps {
 interface DateSelectViewState {
   [key:string]: IRecord[];
 }
-interface ColumnRecord {
+export interface ColumnRecord {
     align?: 'left' | 'right' | 'center';
     dataIndex?: string;
     [key: string]: any;
@@ -77,6 +78,7 @@ export default function DateSelectView(props: DateSelectViewProps) {
     const [ filterTableData, setTableFilterData ] = useState<ColumnRecord[][]>([])
     const [ sideSheetShow, setSideSheetShow ] = useState(false);
     const [ detailData, setDetailData ] = useState<DetailProp[]>([])
+    const [activeKey, setActiveKey] = useState('2')
     function getColumnName(key: string, sourceItem: string) {
        const dd = selectInfo.usedColumn[sourceItem].find((v) => v.id === key)
        return dd ? dd.name : ''
@@ -117,7 +119,21 @@ export default function DateSelectView(props: DateSelectViewProps) {
                         
                     }
                 })
-                tt.push(ttt)
+                let need = false;
+                if(ttt[groupKey].indexOf('离职')>-1) { 
+                    Object.keys(ttt).forEach((item) => {
+                        if (item.indexOf('YoY') === - 1) {
+                            if (ttt[item] > 0) {
+                                need = true;
+                            }
+                        }
+                    })
+                } else {
+                    need = true;
+                }
+                if (need) {
+                    tt.push(ttt)
+                }
            })
            tableData.push(tt);
         });
@@ -329,6 +345,16 @@ export default function DateSelectView(props: DateSelectViewProps) {
         })
         
     }
+    function textRender(text: null | number) {
+      return  text ? selectInfo.numberScale ? (text / selectInfo.numberScale).toFixed(selectInfo.decimalDigits) + ValueUnit(selectInfo.numberScale) :selectInfo.numberScale ? (text / selectInfo.numberScale).toFixed(selectInfo.decimalDigits)  :text.toFixed(selectInfo.decimalDigits)   : 0
+    }
+    const HeaderStyle = () => (
+        {
+            style: {
+                backgroundColor: '#fafafa',
+            }
+        }
+    )
     useEffect(() => {
         console.log('获取数据开始')
         if (checkAllDataAble(selectInfo)) {
@@ -345,14 +371,18 @@ export default function DateSelectView(props: DateSelectViewProps) {
                             dataIndex: 'index',
                             render: (text, record, index) => index + 1,
                             align: 'center',
-                            width: 80
+                            fixed: 'left',
+                            width: 80,
+                            onHeaderCell: HeaderStyle
                         },
                         {
                             title: getColumnName(group, fir),
                             dataIndex: 'group'+gI,
                             groupKey: 'group'+gI,
                             align: 'center',
-                            width: 120
+                            width: 120,
+                            fixed: 'left',
+                            onHeaderCell: HeaderStyle
                         }
                     ];
                     selectInfo.sumColumn[fir].forEach((sum, sI) => {
@@ -367,10 +397,13 @@ export default function DateSelectView(props: DateSelectViewProps) {
                                     align: 'center',
                                     groupKey: 'group'+gI,
                                     sorter: (a, b) => a && b ? a['sum' + sI] as number - b['sum' + sI] as number : 0,
+                                    onHeaderCell: HeaderStyle,
                                     render: (text, record) => {
                                         return (
                                             text && text !== 0 ?
-                                            <a className='sum-text' onClick={() => { showDetailHandle(record['sum' + sI + '_data'])}}>{text ? text.toFixed(selectInfo.decimalDigits) : 0}</a>
+                                            <a className='sum-text' onClick={() => { showDetailHandle(record['sum' + sI + '_data'])}}>
+                                                {textRender(text)}
+                                                </a>
                                             : 0
                                         )
                                     }
@@ -383,12 +416,13 @@ export default function DateSelectView(props: DateSelectViewProps) {
                                     width: '120px',
                                     align: 'center',
                                     si: sI,
-                                    resize:  true,
                                     sorter: (a, b) => a && b ? a['sumYoY' + sI] as number - b['sumYoY' + sI] as number : 0,
+                                    onHeaderCell: HeaderStyle,
                                     render: (text, record) => {
                                         return (
                                             text && text !== 0 ?
-                                            <a className='sum-text' onClick={() => { showDetailHandle(record['sumYoY' + sI + '_data'])}}>{text ? text.toFixed(selectInfo.decimalDigits) : 0}</a>
+                                            <a className='sum-text' onClick={() => { showDetailHandle(record['sumYoY' + sI + '_data'])}}>{
+                                                textRender(text)}</a>
                                             : 0
                                         )
                                     }
@@ -401,25 +435,27 @@ export default function DateSelectView(props: DateSelectViewProps) {
                                     width: '120px',
                                     si: sI,
                                     sorter: (a, b) => a && b ? a['sumDiff' + sI] as number - b['sumDiff' + sI] as number : 0,
+                                    onHeaderCell: HeaderStyle,
                                     render: (text, record) => {
                                         return (
-                                            text ? text.toFixed(selectInfo.decimalDigits) : 0
+                                            textRender(text)
                                         )
                                     }
                                 }
                             ] : []
                             column.push({
-                                title: getColumnName(sum, fir) + '总数',
+                                title: getColumnName(sum, fir),
                                 dataIndex: 'sum' + sI,
                                 cate: 'sum',
                                 groupKey: 'group'+gI,
                                 align: 'center',
                                 sorter: (a, b) => a && b ? a['sum' + sI] as number - b['sum' + sI] as number : 0,
                                 children: child,
+                                onHeaderCell: HeaderStyle,
                                 render: (text, record) => {
                                     return (
                                         text && text != 0 ?
-                                        <a className='sum-text' onClick={() => { showDetailHandle(record['sum' + sI + '_data'])}}>{text ? text.toFixed(selectInfo.decimalDigits) : 0}</a>
+                                        <a className='sum-text' onClick={() => { showDetailHandle(record['sum' + sI + '_data'])}}>{textRender(text)}</a>
                                         : 0
                                     )
                                 }
@@ -444,11 +480,12 @@ export default function DateSelectView(props: DateSelectViewProps) {
                                                 cate: 'sumCate',
                                                 width: '120px',
                                                 align: 'center',
+                                                onHeaderCell: HeaderStyle,
                                                 sorter: (a, b) => a && b ? a['sumCate' + sI + '-' +sCI+'-' + oI] as number - b['sumCate' + sI + '-' +sCI+'-' + oI] as number : 0,
                                                 render: (text, record) => {
                                                     return (
                                                         text && text !== 0 ?
-                                                        <a className='sum-text' onClick={() => { showDetailHandle(record['sumCate'+ sI + '-' +sCI+'-' + oI + '_data'])}}>{text ? text.toFixed(selectInfo.decimalDigits) : 0}</a>
+                                                        <a className='sum-text' onClick={() => { showDetailHandle(record['sumCate'+ sI + '-' +sCI+'-' + oI + '_data'])}}>{textRender(text)}</a>
                                                         : 0
                                                     )
                                                 }
@@ -461,11 +498,12 @@ export default function DateSelectView(props: DateSelectViewProps) {
                                                 width: '120px',
                                                 align: 'center',
                                                 si: sI + '-' +sCI+'-' + oI,
+                                                onHeaderCell: HeaderStyle,
                                                 sorter: (a, b) => a && b ? a['sumCateYoY' + sI + '-' +sCI+'-' + oI] as number - b['sumCateYoY' + sI + '-' +sCI+'-' + oI] as number : 0,
                                                 render: (text, record) => {
                                                     return (
                                                         text && text !== 0 ?
-                                                        <a className='sum-text' onClick={() => { showDetailHandle(record['sumCateYoY' + sI + '-' +sCI+'-' + oI + '_data'])}}>{text ? text.toFixed(selectInfo.decimalDigits) : 0}</a>
+                                                        <a className='sum-text' onClick={() => { showDetailHandle(record['sumCateYoY' + sI + '-' +sCI+'-' + oI + '_data'])}}>{textRender(text)}</a>
                                                         : 0
                                                     )
                                                 }
@@ -477,10 +515,11 @@ export default function DateSelectView(props: DateSelectViewProps) {
                                                 cate: 'sumCate',
                                                 width: '120px',
                                                 si: sI + '-' +sCI+'-' + oI,
+                                                onHeaderCell: HeaderStyle,
                                                 sorter: (a, b) => a && b ? a['sumCateDiff' + sI + '-' +sCI +'-' + oI] as number - b['sumCateDiff' + sI + '-' +sCI+'-' + oI] as number : 0,
                                                 render: (text, record) => {
                                                     return (
-                                                       text ? text.toFixed(selectInfo.decimalDigits) : 0
+                                                       textRender(text)
                                                     )
                                                 }
                                             }
@@ -493,10 +532,11 @@ export default function DateSelectView(props: DateSelectViewProps) {
                                             align: 'center',
                                             sorter: (a, b) => a && b ? a['sumCate' + sI + '-' +sCI+'-' + oI] as number - b['sumCate' + sI + '-' +sCI+'-' + oI] as number : 0,
                                             children: child,
+                                            onHeaderCell: HeaderStyle,
                                             render: (text, record) => {
                                                 return (
                                                     text && text !== 0 ?
-                                                    <a className='sum-text' onClick={() => { showDetailHandle(record['sumCate' + sI + '-' +sCI+'-' + oI + '_data'])}}>{text ? text.toFixed(selectInfo.decimalDigits) : 0}</a>
+                                                    <a className='sum-text' onClick={() => { showDetailHandle(record['sumCate' + sI + '-' +sCI+'-' + oI + '_data'])}}>{textRender(text)}</a>
                                                     : 0
                                                 )
                                             }
@@ -516,10 +556,11 @@ export default function DateSelectView(props: DateSelectViewProps) {
                                     width: '120px',
                                     groupKey: 'group'+gI,
                                     sorter: (a, b) => a && b ? a['sum' + sI] as number - b['sum' + sI] as number : 0,
+                                    onHeaderCell: HeaderStyle,
                                     render: (text, record) => {
                                         return (
                                             text && text !== 0 ?
-                                            <a className='sum-text' onClick={() => { showDetailHandle(record['sum' + sI + '_data'])}}>{text ? text.toFixed(selectInfo.decimalDigits) : 0}</a>
+                                            <a className='sum-text' onClick={() => { showDetailHandle(record['sum' + sI + '_data'])}}>{textRender(text)}</a>
                                             : 0
                                         )
                                     }
@@ -532,10 +573,11 @@ export default function DateSelectView(props: DateSelectViewProps) {
                                     width: '120px',
                                     cate: 'sum',
                                     sorter: (a, b) => a && b ? a['sumYoY' + sI] as number - b['sumYoY' + sI] as number : 0,
+                                    onHeaderCell: HeaderStyle,
                                     render: (text, record) => {
                                         return (
                                             text && text !== 0 ?
-                                            <a className='sum-text' onClick={() => { showDetailHandle(record['sumYoY' + sI + '_data'])}}>{text ? text.toFixed(selectInfo.decimalDigits) : 0}</a>
+                                            <a className='sum-text' onClick={() => { showDetailHandle(record['sumYoY' + sI + '_data'])}}>{textRender(text)}</a>
                                             : 0
                                         )
                                     }
@@ -547,10 +589,11 @@ export default function DateSelectView(props: DateSelectViewProps) {
                                     si: sI,
                                     cate: 'sum',
                                     width: '120px',
+                                    onHeaderCell: HeaderStyle,
                                     sorter: (a, b) => a && b ? a['sumDiff' + sI] as number - b['sumDiff' + sI] as number : 0,
                                     render: (text, record) => {
                                         return (
-                                            text ? text.toFixed(selectInfo.decimalDigits) : 0
+                                            textRender(text)
                                         )
                                     }
                                 }
@@ -563,10 +606,11 @@ export default function DateSelectView(props: DateSelectViewProps) {
                                 align: 'center',
                                 sorter: (a, b) => a && b ? a['sum' + sI] as number - b['sum' + sI] as number : 0,
                                 children: child,
+                                onHeaderCell: HeaderStyle,
                                 render: (text, record) => {
                                     return (
                                         text && text !== 0 ?
-                                        <a className='sum-text' onClick={() => { showDetailHandle(record['sum' + sI + '_data'])}}>{text ? text.toFixed(selectInfo.decimalDigits) : 0}</a>
+                                        <a className='sum-text' onClick={() => { showDetailHandle(record['sum' + sI + '_data'])}}>{textRender(text)}</a>
                                         : 0
                                     )
                                 }
@@ -583,34 +627,62 @@ export default function DateSelectView(props: DateSelectViewProps) {
         }
     }, [selectInfo.dataSource, selectInfo.dateColumn, selectInfo.groupColumn, selectInfo.sumColumn,selectInfo.isShowYoY, filterDate, selectInfo.dataFilter]);
     return (
-            <div className="view">
-                <Spin spinning={loading} style={{ width: '100%'}}> 
-                    {
-                        tableColumns && tableColumns.length > 0 && 
-                        tableColumns.map(
-                            (column, index) => (
-                                (
-                                    typeof filterTableData[index + 1] === 'undefined' ||
-                                    (typeof filterTableData[index + 1] !=='undefined' && filterTableData[index + 1].length > 1)
-                                ) &&
-                                <Table
-                                    loading={loading}
-                                    className="table"
-                                    key={index}
-                                    bordered={true}
-                                    columns={column}
-                                    pagination={false}
-                                    dataSource={ filterTableData[index] }
-                                    style={{ marginBottom: 50 }}
-                                    sticky={{ top: 2}}
-                                />
-                            )
-                        )
-                    }
-                </Spin>
-                <Modal title="展示详情" visible={sideSheetShow} onCancel={() => {setSideSheetShow(false)}} size='large' footer={null} bodyStyle={{height: '500px'}}>
-                    <DetailView data={detailData}  />
-                </Modal>
-            </div>
+        <>
+            <Tabs activeKey={activeKey} onTabClick={(key) => { setActiveKey(key);}}>
+                <TabPane tab="表格" itemKey="1">
+                    <div className="view">
+                        <Spin spinning={loading} style={{ width: '100%'}}>
+                            {
+                                tableColumns && tableColumns.length > 0 && 
+                                    tableColumns.map(
+                                        (column, index) => (
+                                            (
+                                                typeof filterTableData[index + 1] === 'undefined' ||
+                                                (typeof filterTableData[index + 1] !=='undefined' && filterTableData[index + 1].length > 1)
+                                            ) &&
+                                            <Table
+                                                key={index}
+                                                loading={loading}
+                                                className="table"
+                                                bordered={true}
+                                                columns={column}
+                                                pagination={false}
+                                                resizable={true}
+                                                sticky={{ top: 0}}
+                                                scroll={{ x: '100%', y: 300}}
+                                                dataSource={ filterTableData[index] }
+                                                style={{ marginBottom: 50 }}
+                                            />
+                                        )
+                                    )
+                                }
+                        </Spin>
+                    </div>
+                </TabPane>
+                <TabPane tab="图表" itemKey="2">
+                    <div className='view'>
+                        <Spin spinning={loading} style={{ width: '100%'}}>
+                            <Space wrap={true} align='end'>
+                            {
+                                tableColumns && tableColumns.length > 0 && 
+                                    tableColumns.map(
+                                        (column, index) => (
+                                            (
+                                                typeof filterTableData[index + 1] === 'undefined' ||
+                                                (typeof filterTableData[index + 1] !=='undefined' && filterTableData[index + 1].length > 1)
+                                            ) &&
+                                            <ChartView key={index + 'charts'} data={filterTableData[index]} column={column} selectInfo={selectInfo} />
+                                        )
+                                    )
+                            }
+                            </Space>
+                        </Spin>
+                    </div>
+                </TabPane>
+            </Tabs>
+            <Modal title="展示详情" visible={sideSheetShow} onCancel={() => {setSideSheetShow(false)}} size='large' footer={null} bodyStyle={{height: '500px'}}>
+                <DetailView data={detailData}  />
+            </Modal>
+        </>
     )
 }
