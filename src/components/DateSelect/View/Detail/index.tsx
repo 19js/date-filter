@@ -16,6 +16,19 @@ export default function DetailShow(props: DetailShowProps) {
     const [ metaList, setMetaList ] = useState<{[key:string]:IFieldMeta[]}>();
     const [ tableColumn, setTableColumn ] = useState<{[key:string]:ColumnProps<ColumnRecord>[]}>();
     const [ tableData, setTableData ] = useState<{[key:string]:ColumnRecord[]}>();
+    const filterData: {[tableId: string]: string[]} = {
+        tbljFp0EmyNeHy7t: [
+            'fldGn8odPo',
+            'fldwHQNnVx',
+            'fldlVolX8N',
+            'fldBlJv3ap',
+            'fldMicCpJ3','fld34Su0HA','fld5bKNwTz','fldySiuIRa','fldTj5CEIh','fld40VukiP','fldJUWH8s9','fldcwpse4n','fldCesYw7p','fldsdp7zUX'
+        ],
+        tblR72rYl6XvcRoR: [
+            'fldHWcXQI7','fldLbN5lkC','fldylZ940d','fldlHZmPuP','fldfPxasDX','fld3mWwLOz','fldNg218DG','fldupbj9fG','fld5y4UZpe','fldhxG1e8V','fldOXodP7t',
+            'fldHdfdTGl','fldKjOPx8S','fldZ9ImrcM'
+        ]
+    }
     function ObjectRender(data:any) {
         if (data === null) return ''
         const keys = Object.keys(data);
@@ -75,16 +88,30 @@ export default function DetailShow(props: DetailShowProps) {
                             tableColumn[tableId] = [];
                         }
                         FieldMetaList.forEach((item) => {
-                            tableColumn[tableId].push({
-                                title: item.name,
-                                dataIndex: item.id,
-                                key: item.id,
-                                align: 'center',
-                                columnType: item,
-                                ellipsis: { showTitle: false },
-                                resize: true,
-                                render: (text) => <Typography.Text ellipsis={{ showTooltip: true }}>{renderHandle(text,item)}</Typography.Text>,
-                            })
+                            if (filterData[tableId]) {
+                                if (filterData[tableId].indexOf(item.id) > -1) {
+                                    tableColumn[tableId].push({
+                                        title: item.name,
+                                        dataIndex: item.id,
+                                        key: item.id,
+                                        align: 'center',
+                                        columnType: item,
+                                        resize: false,
+                                        render: (text) => <Typography.Text ellipsis={{ showTooltip: true }}>{renderHandle(text,item)}</Typography.Text>,
+                                    })
+                                }
+                            }else {
+                                tableColumn[tableId].push({
+                                    title: item.name,
+                                    dataIndex: item.id,
+                                    key: item.id,
+                                    align: 'center',
+                                    columnType: item,
+                                    resize: false,
+                                    render: (text) => <Typography.Text ellipsis={{ showTooltip: true }}>{renderHandle(text,item)}</Typography.Text>,
+                                })
+                            }
+                            
                         })
                         if (i === l - 1) {
                             resolve(metaList);
@@ -113,22 +140,20 @@ export default function DetailShow(props: DetailShowProps) {
             setTableData(dd);
         }
     }, []);
-    const scroll = useMemo(() => ({ y: 420, x: 800 }), []);
+    const scroll = useMemo(() => ({ y: 420, x: 2000 }), []);
     return (
-        <div className="main">
+        <div className="main" style={{ width: '100%', height: '100%', overflow: 'auto' }}>
             {
                !loading && sourceItem && sourceItem?.length> 0 && sourceItem.map((item, index) => {
                     return (
                         <Table
                             loading={loading}
-                            className="table"
                             bordered={true}
                             columns={tableColumn ? tableColumn[item] : []}
                             pagination={false}
                             style={{ marginBottom: 50 }}
-                            dataSource={ tableData && tableData[item] ? tableData[item] : []}
                             scroll={scroll}
-                            resizable={true}
+                            dataSource={ tableData && tableData[item] ? tableData[item] : []}
                             key={index}
                         />
                     )
