@@ -110,12 +110,16 @@ function DateSelectView(props: { callback: (value: Date[]) => void}) {
   const changeDate = (date: Date[]) => {
     if (date && date.length === 2) {
       setDate(date as Date[]);
-      props.callback(date);
     }
   }
   return (
     <div className='date-select'>
-     <DatePicker style={{ margin: 10 }} type='dateTimeRange' presets={presets} presetPosition='left' defaultValue={ date } onChange={ (date) => changeDate(date as Date[]) } />
+     <DatePicker style={{ margin: 10, border: '1px solid #ccc' }} type='dateTimeRange' presets={presets} presetPosition='left' defaultValue={ date } onChange={ (date) => changeDate(date as Date[]) } />
+      <Button theme='solid' type='primary' onClick={() => {
+        props.callback(date);
+      }}>
+        搜索
+      </Button>
     </div>
   )
 }

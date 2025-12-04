@@ -1,7 +1,7 @@
 import './style.scss';
 import { Children, useEffect, useState } from 'react';
 import { DateSelectConfigInfo, checkAllDataAble } from '../Config/config';
-import { Spin, Table, Modal, Tabs, TabPane, Space } from '@douyinfe/semi-ui';
+import { Spin, Table, Modal, Tabs, TabPane, Space, Toast} from '@douyinfe/semi-ui';
 import { ColumnProps } from '@douyinfe/semi-ui/lib/es/table/interface';
 import { dashboard, DashboardState, base, ISingleSelectFieldMeta, IMultiSelectFieldMeta, IDataCondition, IDataRange, ITable, IRecord, IOpenCellValue, IFormulaFieldProperty, FilterConjunction, FilterOperator, IGetRecordsByPageParams, FieldType, IOpenMultiSelect, IOpenSingleSelect, IFilterInfo, ISelectFieldOption, IFormulaFieldMeta, IFieldProperty, ICommonSelectFieldProperty, bitable } from "@lark-base-open/js-sdk";
 import DetailView from "./Detail/index";
@@ -73,7 +73,7 @@ export default function DateSelectView(props: DateSelectViewProps) {
     const isConfig = DashboardState.Config === dashboard.state;
     const isView = DashboardState.View === dashboard.state;
     const [ tableData, setTableData ] = useState<DateSelectViewState>({});
-    const [ loading, setLoading ] = useState(false);
+    const [ loading, setLoading ] = useState(true);
     const [ tableColumns, setTableColumns ] = useState<ColumnProps<ColumnRecord>[][]>()
     const [ filterTableData, setTableFilterData ] = useState<ColumnRecord[][]>([])
     const [ sideSheetShow, setSideSheetShow ] = useState(false);
@@ -336,7 +336,7 @@ export default function DateSelectView(props: DateSelectViewProps) {
                 }
                 dd[item]=t;
                 i++;
-                console.log('获取数据', i)
+                console.log(i, count, dd, '==')
                 if (i === count) {
                     console.log('获取数据完成')
                     resolve(dd);
@@ -356,7 +356,6 @@ export default function DateSelectView(props: DateSelectViewProps) {
         }
     )
     useEffect(() => {
-        console.log('获取数据开始')
         if (checkAllDataAble(selectInfo)) {
             setLoading(true);
             getList().then( dd => {
@@ -624,6 +623,10 @@ export default function DateSelectView(props: DateSelectViewProps) {
                 filterData(dd, columns);
                 setLoading(false);
             });
+        }else {
+            if (loading) {
+                Toast.warning('数据加载中')
+            }
         }
     }, [selectInfo.dataSource, selectInfo.dateColumn, selectInfo.groupColumn, selectInfo.sumColumn,selectInfo.isShowYoY, filterDate, selectInfo.dataFilter]);
     return (
@@ -649,7 +652,7 @@ export default function DateSelectView(props: DateSelectViewProps) {
                                                 pagination={false}
                                                 resizable={true}
                                                 sticky={{ top: 0}}
-                                                scroll={{ x: '100%', y: 300}}
+                                                scroll={{ x: '100%'}}
                                                 dataSource={ filterTableData[index] }
                                                 style={{ marginBottom: 50 }}
                                             />
