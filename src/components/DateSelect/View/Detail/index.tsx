@@ -80,7 +80,6 @@ export default function DetailShow(props: DetailShowProps) {
                                 dataIndex: item.id,
                                 key: item.id,
                                 align: 'center',
-                                width: 100,
                                 columnType: item,
                                 ellipsis: { showTitle: false },
                                 resize: true,
